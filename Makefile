@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -g -Wall -Wextra
-LDLIBS = -lrt
+LDLIBS = -lrt -pthread
 TARGET = myshell
 SRCS = main.c input_server.c exec_interactive.c exec_noninteractive.c \
        history_server.c output_server.c parser.c builtins.c ipc.c

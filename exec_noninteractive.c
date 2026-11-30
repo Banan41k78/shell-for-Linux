@@ -16,7 +16,7 @@ static void apply_redirections(Message *msg) {
     }
 }
 
-void run_noninteractive(int fd_ipc2, int fd_out, sem_t *sem) {
+void run_noninteractive(int id,int fd_ipc2, int fd_out, sem_t *sem) {
     (void)sem;
     while (1) {
         Message msg;

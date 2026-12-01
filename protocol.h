@@ -28,6 +28,12 @@ int run_builtin(Message *msg);
 int split_by_semicolon(char *buf, char **segments, int max);
 int split_pipeline(char *buf, char **cmds, int max);
 
+int create_ipc(int ipc1[2], int ipc2[2], int pipe_out[2], int pipe_hist[2]);
+int create_semaphores(sem_t **sem1, sem_t **sem2);
+void close_ipc_read_ends(int ipc1[2], int ipc2[2], int pipe_out[2], int pipe_hist[2]);
+void close_ipc_write_ends(int ipc1[2], int ipc2[2], int pipe_out[2], int pipe_hist[2]);
+void destroy_semaphores(sem_t *sem1, sem_t *sem2);
+
 void run_input_server(int fd_ipc1, int fd_ipc2, int fd_hist, int fd_out, sem_t *sem1, sem_t *sem2);
 void run_s0(int fd_ipc1, int fd_out, sem_t *sem);
 void run_noninteractive(int id, int fd_ipc2, int fd_out, sem_t *sem);

@@ -6,17 +6,11 @@ int ipc1[2], ipc2[2], pipe_out[2], pipe_hist[2];
 sem_t *sem1, *sem2;
 
 int main(void) {
-    if (pipe(ipc1) != 0 || pipe(ipc2) != 0 || pipe(pipe_out) != 0 || pipe(pipe_hist) != 0) {
-        perror("pipe");
+    if (create_ipc(ipc1, ipc2, pipe_out, pipe_hist) != 0) {
         return 1;
     }
 
-    sem_unlink("/myshell_ipc1");
-    sem_unlink("/myshell_ipc2");
-    sem1 = sem_open("/myshell_ipc1", O_CREAT, 0644, 1);
-    sem2 = sem_open("/myshell_ipc2", O_CREAT, 0644, 1);
-    if (sem1 == SEM_FAILED || sem2 == SEM_FAILED) {
-        perror("sem_open");
+    if (create_semaphores(&sem1, &sem2) != 0) {
         return 1;
     }
 
@@ -59,18 +53,12 @@ int main(void) {
     pids[npids++] = pid;
 
     // parent = input server
-    close(ipc1[0]);
-    close(ipc2[0]);
-    close(pipe_out[0]);
-    close(pipe_hist[0]);
+    close_ipc_read_ends(ipc1, ipc2, pipe_out, pipe_hist);
 
     run_input_server(ipc1[1], ipc2[1], pipe_hist[1], pipe_out[1], sem1, sem2);
 
     // закрыть write-концы, чтобы серверы получили EOF
-    close(ipc1[1]);
-    close(ipc2[1]);
-    close(pipe_hist[1]);
-    close(pipe_out[1]);
+    close_ipc_write_ends(ipc1, ipc2, pipe_out, pipe_hist);
 
     // принудительно завершить все дочерние процессы
     for (int i = 0; i < npids; i++) {
@@ -80,9 +68,6 @@ int main(void) {
         waitpid(pids[i], NULL, 0);
     }
 
-    sem_close(sem1);
-    sem_close(sem2);
-    sem_unlink("/myshell_ipc1");
-    sem_unlink("/myshell_ipc2");
+    destroy_semaphores(sem1, sem2);
     return 0;
 }
